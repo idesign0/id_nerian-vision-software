@@ -16,6 +16,9 @@
 #define VISIONTRANSFER_EXCEPTIONS_H
 
 #include <stdexcept>
+// libstdc++'s <stdexcept> happens to drag <string> in with it; libc++'s does not, so the
+// std::string members below are an undefined template without this.
+#include <string>
 
 namespace visiontransfer {
 
