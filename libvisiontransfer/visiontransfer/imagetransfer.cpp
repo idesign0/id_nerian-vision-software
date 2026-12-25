@@ -29,6 +29,13 @@
 #include "visiontransfer/internal/networking.h"
 #include "visiontransfer/internal/logging.h"
 
+#if defined(__APPLE__) && !defined(TCP_CORK)
+// Linux's TCP_CORK holds back small packets until the option is cleared or the buffer fills.
+// Darwin spells the same behaviour TCP_NOPUSH, and setsockopt takes it identically, so defining
+// one as the other keeps both call sites below unchanged.
+#  define TCP_CORK TCP_NOPUSH
+#endif
+
 using namespace std;
 using namespace visiontransfer;
 using namespace visiontransfer::internal;
