@@ -1,4 +1,8 @@
-cmake_minimum_required(VERSION 3.0.0)
+# CMake 4 removed compatibility with anything below 3.5, and this project is configured by a
+# nested cmake invocation that does not inherit -DCMAKE_POLICY_VERSION_MINIMUM from its caller, so
+# 3.0.0 stopped it with "Compatibility with CMake < 3.5 has been removed from CMake". Nothing here
+# depends on pre-3.5 policy behaviour.
+cmake_minimum_required(VERSION 3.5)
 
 if(COMMAND cmake_policy)
     cmake_policy(SET CMP0003 NEW)
