@@ -15,7 +15,10 @@
 #ifndef NERIAN_COMMON_H
 #define NERIAN_COMMON_H
 
-#if __GNUC__ == 4 && __GNUC_MINOR__ < 9
+// Apple clang identifies itself as __GNUC__ 4, __GNUC_MINOR__ 2 for legacy compatibility, so it
+// matched this GCC-4.8-only guard and tried to include <bits/c++config.h> -- a libstdc++-internal
+// header that does not exist under libc++. clang never had GCC bug 54562, so it is excluded.
+#if __GNUC__ == 4 && __GNUC_MINOR__ < 9 && !defined(__clang__)
 // This is a very ugly workaround for GCC bug 54562. If omitted,
 // timeouts are broken.
 #include <bits/c++config.h>
