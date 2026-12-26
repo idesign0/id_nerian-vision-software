@@ -175,7 +175,16 @@ public:
         validOptions.clear();
         validOptionDescriptions.clear();
         for (unsigned int i=0; i<opts.size(); ++i) {
-            validOptions.push_back(ParameterValue().setType(type).setValue(opts[i]));
+            // static_cast<T>, because std::vector<bool> is the bit-vector specialisation and its
+            // operator[] does not return a bool. On libc++ it returns a proxy,
+            // std::__1::__bit_const_reference<std::vector<bool>>, so setValue deduced T as that
+            // proxy and the link failed on a specialisation that does not exist:
+            //   undefined symbol: ParameterValue::setValue<std::__1::__bit_const_reference<...>>
+            //     referenced from Parameter::Pimpl::setOptions<bool>(std::vector<bool, ...>)
+            // libstdc++'s const operator[] hands back a plain bool, which is why this never showed
+            // up on Linux. The cast pins T for every instantiation and changes nothing for the
+            // non-bool ones.
+            validOptions.push_back(ParameterValue().setType(type).setValue(static_cast<T>(opts[i])));
             validOptionDescriptions.push_back(descriptions[i]);
         }
         ensureValidDefault();
